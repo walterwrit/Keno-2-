@@ -1,0 +1,56 @@
+import streamlit as st
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from collections import Counter
+
+# Simulate or load past 30 draws (replace with real data)
+np.random.seed(42)  # for reproducibility
+PAST_DRAWS = [
+    np.random.choice(range(1, 81), size=20, replace=False).tolist()
+    for _ in range(30)
+]
+
+st.title("📊 Keno Draw Analyzer (For Entertainment Only)")
+st.markdown("> ⚠️ **Disclaimer**: Keno draws are random. This tool analyzes history for fun — *not prediction*.")
+
+# Display past draws
+st.subheader("Past 30 Draws")
+draw_df = pd.DataFrame(PAST_DRAWS).T
+draw_df.columns = [f"Draw {i+1}" for i in range(30)]
+st.dataframe(draw_df)
+
+# Frequency analysis
+all_numbers = [num for draw in PAST_DRAWS for num in draw]
+freq = Counter(all_numbers)
+freq_df = pd.DataFrame(freq.items(), columns=["Number", "Frequency"]).sort_values("Number")
+
+st.subheader("Frequency of Numbers (Last 30 Draws)")
+fig, ax = plt.subplots(figsize=(10,4))
+ax.bar(freq_df["Number"], freq_df["Frequency"], color='skyblue', edgecolor='black')
+ax.set_xlabel("Number")
+ax.set_ylabel("Times Drawn")
+ax.set_title("Number Frequency")
+ax.grid(axis='y', linestyle='--', alpha=0.7)
+st.pyplot(fig)
+
+# Hot & Cold Numbers
+st.subheader("Hot & Cold Numbers")
+sorted_freq = freq_df.sort_values("Frequency", ascending=False)
+hot = sorted_freq.head(5)
+cold = sorted_freq.tail(5)
+col1, col2 = st.columns(2)
+with col1:
+    st.write("**Hot (Most Frequent)**")
+    st.write(hot)
+with col2:
+    st.write("**Cold (Least Frequent)**")
+    st.write(cold)
+
+# Simulate next draw (random - for comparison)
+st.subheader("🎲 Simulated Next Draw (Random)")
+sim_draw = np.random.choice(range(1, 81), size=20, replace=False)
+st.write(f"**Simulated Numbers**: {sorted(sim_draw)}")
+
+st.markdown("---")
+st.info("💡 Remember: Every number has a 25% chance each draw. Past results do not influence future outcomes.")
